@@ -953,22 +953,36 @@ function isWithinDays(dateStr, days) {
   return diff >= -1 && diff < days;
 }
 
+function parseDateSafe(dateStr) {
+  if (!dateStr) return null;
+  const s = String(dateStr).trim();
+
+  const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    const d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) {
+    const d = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  return null;
+}
+
 function isCurrentCycle(dateStr) {
-  if (!dateStr) return false;
-  const clean = String(dateStr).slice(0, 10);
-  const [y, m, d] = clean.split('-').map(Number);
-  if (!y || !m || !d) return false;
+  const target = parseDateSafe(dateStr);
+  if (!target) return false;
 
-  const target = new Date(y, m - 1, d);
-  target.setHours(0, 0, 0, 0);
+  const { start, end } = getPaydayCycle();
+  const s = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 0, 0, 0, 0);
+  const e = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59, 999);
 
-  const cycle = getPaydayCycle();
-  const start = new Date(cycle.start);
-  const end = new Date(cycle.end);
-  start.setHours(0, 0, 0, 0);
-  end.setHours(23, 59, 59, 999);
-
-  return target >= start && target <= end;
+  return target >= s && target <= e;
 }
 
         function renderKPIs() {
