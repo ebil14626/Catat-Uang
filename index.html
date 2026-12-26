@@ -944,13 +944,15 @@ function getPaydayCycle(refDate = new Date()) {
             lucide.createIcons();
         }
 
-function isWithinDays(dateStr, days) {
-  const d = new Date(dateStr + 'T00:00:00');
-  d.setHours(0, 0, 0, 0);
+function isWithinDays(dateStr, days = 7) {
+  const target = parseDateSafe(dateStr);
+  if (!target) return false;
+
   const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  const diff = (now - d) / (1000 * 60 * 60 * 24);
-  return diff >= -1 && diff < days;
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1), 0, 0, 0, 0);
+
+  return target >= start && target <= end;
 }
 
 function parseDateSafe(dateStr) {
