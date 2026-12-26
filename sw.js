@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catatuang-v3';
+const CACHE_NAME = 'catatuang-v4';
 const ASSETS = [
   '/Catat-Uang/',
   '/Catat-Uang/index.html',
