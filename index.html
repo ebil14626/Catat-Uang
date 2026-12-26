@@ -606,18 +606,22 @@
         let barChartInstance = null;
         let doughnutChartInstance = null;
 
-    function getPaydayCycle(refDate = new Date()) {
-  const y = refDate.getFullYear();
-  const m = refDate.getMonth();
-  const day = refDate.getDate();
+function getPaydayCycle(refDate = new Date()) {
+  const d = new Date(refDate);
+  d.setHours(12, 0, 0, 0);
 
-  const start = day >= 25
-    ? new Date(y, m, 25, 0, 0, 0, 0)
-    : new Date(y, m - 1, 25, 0, 0, 0, 0);
+  const year = d.getFullYear();
+  const month = d.getMonth(); // 0-indexed
+  const day = d.getDate();
 
-  const end = day >= 25
-    ? new Date(y, m + 1, 24, 23, 59, 59, 999)
-    : new Date(y, m, 24, 23, 59, 59, 999);
+  let start, end;
+  if (day >= 25) {
+    start = new Date(year, month, 25, 0, 0, 0, 0);
+    end = new Date(year, month + 1, 24, 23, 59, 59, 999);
+  } else {
+    start = new Date(year, month - 1, 25, 0, 0, 0, 0);
+    end = new Date(year, month, 24, 23, 59, 59, 999);
+  }
 
   return { start, end };
 }
