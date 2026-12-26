@@ -664,6 +664,9 @@
 
             setHistoryFilter('month');
             lucide.createIcons();
+            if (savedUrl) {
+    pullFromSheets(true);
+}
             renderAll();
         }
 
@@ -1263,7 +1266,46 @@
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
         }
+async function pullFromSheets(silent = false) {
+    const url = localStorage.getItem('catatuang_sheets_url');
+    if (!url) {
+        if (!silent) showToast('Masukkan & simpan URL Apps Script dulu.');
+        return;
+    }
 
+    try {
+        if (!silent) showToast('Menarik data terbaru dari Google Sheets...');
+        const res = await fetch(url, { cache: 'no-store' });
+        const data = await res.json();
+        const remoteItems = Array.isArray(data.items) ? data.items : [];
+
+        const localMap = new Map(expenses.map(it => [String(it.id), it]));
+        const merged = remoteItems.map(rem => {
+            const idStr = String(rem.id);
+            const localMatch = localMap.get(idStr);
+            localMap.delete(idStr);
+            const numericId = Number(rem.id);
+            return {
+                id: Number.isFinite(numericId) && numericId > 0 ? numericId : idStr,
+                name: rem.name,
+                category: rem.category || 'Lainnya',
+                price: Number(rem.price || 0),
+                date: rem.date,
+                receipt: localMatch ? localMatch.receipt : null
+            };
+        });
+
+        // Simpan juga item lokal yang mungkin belum sempat terkirim ke Sheet
+        localMap.forEach(unSynced => merged.push(unSynced));
+
+        expenses = merged;
+        saveExpenses();
+        renderAll();
+        if (!silent) showToast(`Sinkronisasi selesai! (${remoteItems.length} data dari Sheet)`);
+    } catch (err) {
+        if (!silent) showToast('Gagal menarik data. Cek Deploy Web App (Anyone) & URL.');
+    }
+}
         window.onload = initApp;
     </script>
 </body>
