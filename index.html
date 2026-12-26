@@ -949,14 +949,21 @@ function isWithinDays(dateStr, days) {
   return diff >= -1 && diff < days;
 }
 
- function isCurrentCycle(dateStr) {
+function isCurrentCycle(dateStr) {
   if (!dateStr) return false;
-  const clean = String(dateStr).slice(0, 10); // "YYYY-MM-DD"
+  const clean = String(dateStr).slice(0, 10);
   const [y, m, d] = clean.split('-').map(Number);
   if (!y || !m || !d) return false;
 
-  const target = new Date(y, m - 1, d, 12, 0, 0, 0);
-  const { start, end } = getPaydayCycle();
+  const target = new Date(y, m - 1, d);
+  target.setHours(0, 0, 0, 0);
+
+  const cycle = getPaydayCycle();
+  const start = new Date(cycle.start);
+  const end = new Date(cycle.end);
+  start.setHours(0, 0, 0, 0);
+  end.setHours(23, 59, 59, 999);
+
   return target >= start && target <= end;
 }
 
