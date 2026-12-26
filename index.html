@@ -961,7 +961,8 @@ function isWithinDays(dateStr, days) {
 }
 
         function renderKPIs() {
-            const cycleItems = expenses.filter(e => isCurrentCycle(e.date));
+            console.log('DEBUG:', expenses.length, expenses[0]?.date, isCurrentCycle(expenses[0]?.date));
+const cycleItems = expenses.filter(e => isCurrentCycle(e.date));
             const weekItems = expenses.filter(e => isWithinDays(e.date, 7));
 
             const totalCycle = cycleItems.reduce((sum, e) => sum + e.price, 0);
