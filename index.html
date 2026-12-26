@@ -606,14 +606,21 @@
         let barChartInstance = null;
         let doughnutChartInstance = null;
 
-        function getPaydayCycle(refDate = new Date()) {
-            const y = refDate.getFullYear();
-            const m = refDate.getMonth();
-            const d = refDate.getDate();
-            const start = d >= 25 ? new Date(y, m, 25) : new Date(y, m - 1, 25);
-            const end = d >= 25 ? new Date(y, m + 1, 24, 23, 59, 59) : new Date(y, m, 24, 23, 59, 59);
-            return { start, end };
-        }
+    function getPaydayCycle(refDate = new Date()) {
+  const y = refDate.getFullYear();
+  const m = refDate.getMonth();
+  const day = refDate.getDate();
+
+  const start = day >= 25
+    ? new Date(y, m, 25, 0, 0, 0, 0)
+    : new Date(y, m - 1, 25, 0, 0, 0, 0);
+
+  const end = day >= 25
+    ? new Date(y, m + 1, 24, 23, 59, 59, 999)
+    : new Date(y, m, 24, 23, 59, 59, 999);
+
+  return { start, end };
+}
 
         function formatCycleLabel() {
             const { start, end } = getPaydayCycle();
@@ -933,19 +940,25 @@
             lucide.createIcons();
         }
 
-        function isWithinDays(dateStr, days) {
-            const d = new Date(dateStr + 'T00:00:00');
-            const now = new Date();
-            now.setHours(0, 0, 0, 0);
-            const diff = (now - d) / (1000 * 60 * 60 * 24);
-            return diff >= -1 && diff < days;
-        }
+function isWithinDays(dateStr, days) {
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setHours(0, 0, 0, 0);
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const diff = (now - d) / (1000 * 60 * 60 * 24);
+  return diff >= -1 && diff < days;
+}
 
-        function isCurrentCycle(dateStr) {
-            const d = new Date(dateStr + 'T00:00:00');
-            const { start, end } = getPaydayCycle();
-            return d >= start && d <= end;
-        }
+ function isCurrentCycle(dateStr) {
+  if (!dateStr) return false;
+  const clean = String(dateStr).slice(0, 10); // "YYYY-MM-DD"
+  const [y, m, d] = clean.split('-').map(Number);
+  if (!y || !m || !d) return false;
+
+  const target = new Date(y, m - 1, d, 12, 0, 0, 0);
+  const { start, end } = getPaydayCycle();
+  return target >= start && target <= end;
+}
 
         function renderKPIs() {
             const cycleItems = expenses.filter(e => isCurrentCycle(e.date));
