@@ -826,6 +826,7 @@
             expenses.unshift(newItem);
             saveExpenses();
             sendPayloadToSheets([{
+                id: String(newItem.id),
                 date: newItem.date,
                 name: newItem.name,
                 category: newItem.category,
@@ -888,6 +889,7 @@
             expenses.unshift(...created);
             saveExpenses();
             sendPayloadToSheets(created.map(it => ({
+                id: String(newItem.id),
                 date: it.date,
                 name: it.name,
                 category: it.category,
@@ -1229,6 +1231,7 @@
                 return;
             }
             sendPayloadToSheets(expenses.map(item => ({
+                id: String(newItem.id),
                 date: item.date,
                 name: item.name,
                 category: item.category,
